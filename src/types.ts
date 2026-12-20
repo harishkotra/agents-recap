@@ -89,5 +89,5 @@ export interface SharePayload {
   t: { s: number; m: number; k: number; d: number; st: number };
   a: [string, number, number][];
   p: { t: string; e: string; s: string; x: string[]; b: string };
-  b: [string, number] | null;
+  b: [string, number, number] | null;
 }

@@ -30,7 +30,7 @@ export function inflateShare(p: SharePayload): Recap {
     tools: [],
     languages: [],
     days: [],
-    busiestDay: p.b ? { day: p.b[0], sessions: p.b[1], tokens: 0, messages: 0 } : null,
+    busiestDay: p.b ? { day: p.b[0], sessions: p.b[1], tokens: p.b[2] || 0, messages: 0 } : null,
     busiestHour: 0,
     hourHist: [],
     longestSession: null,

@@ -32,7 +32,9 @@ export function buildSharePayload(recap) {
       x: recap.persona.traits.slice(0, 3),
       b: recap.persona.blurb,
     },
-    b: recap.busiestDay ? [recap.busiestDay.day, recap.busiestDay.sessions] : null,
+    b: recap.busiestDay
+      ? [recap.busiestDay.day, recap.busiestDay.sessions, Math.round(recap.busiestDay.tokens)]
+      : null,
   };
 }
 
@@ -116,6 +118,6 @@ export function sanitizePayload(obj) {
       x: Array.isArray(p.x) ? p.x.slice(0, 4).map((x) => str(x, 24)) : [],
       b: str(p.b, 200),
     },
-    b: Array.isArray(obj.b) ? [str(obj.b[0], 10), num(obj.b[1])] : null,
+    b: Array.isArray(obj.b) ? [str(obj.b[0], 10), num(obj.b[1]), num(obj.b[2])] : null,
   };
 }

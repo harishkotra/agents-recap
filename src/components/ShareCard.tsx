@@ -63,7 +63,13 @@ export function ShareCard({ recap, innerRef }: { recap: Recap; innerRef?: React.
       <div className="sc-lines">
         <p>
           <span>biggest day</span>{' '}
-          {busiestDay ? `${dayLabel(busiestDay.day)} · ${busiestDay.sessions} session${busiestDay.sessions === 1 ? '' : 's'}` : '—'}
+          {busiestDay
+            ? `${dayLabel(busiestDay.day)} · ${
+                busiestDay.tokens
+                  ? `${compact(busiestDay.tokens)} tokens`
+                  : `${busiestDay.sessions} session${busiestDay.sessions === 1 ? '' : 's'}`
+              }`
+            : '—'}
         </p>
         <p>
           <span>best streak</span> {totals.bestStreak} days {totals.bestStreak >= 7 ? '🔥' : ''}

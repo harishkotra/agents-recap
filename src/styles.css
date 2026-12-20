@@ -911,6 +911,33 @@ code {
   flex: none;
 }
 
+.heat-cell.is-peak {
+  outline: 1.5px solid #fff;
+  outline-offset: 1.5px;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
+  opacity: 1 !important;
+}
+
+.heat-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 11px;
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: -2px;
+}
+
+.heat-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--accent);
+  display: inline-block;
+}
+
 .mini-stats {
   display: flex;
   gap: clamp(20px, 5vw, 40px);

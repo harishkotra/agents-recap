@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Recap } from '../types';
 import { agentMeta } from '../lib/agents';
@@ -185,7 +185,7 @@ function buildWeeks(days: Recap['days']) {
   const last = new Date(days[days.length - 1].day + 'T00:00:00');
   const cur = new Date(first);
   cur.setDate(cur.getDate() - cur.getDay());
-  const weeks: ({ day: string; tokens: number } | null)[][] = [];
+  const weeks: ({ day: string; tokens: number; sessions?: number } | null)[][] = [];
   while (cur <= last) {
     const week: ({ day: string; tokens: number } | null)[] = [];
     for (let i = 0; i < 7; i++) {
@@ -201,6 +201,17 @@ function buildWeeks(days: Recap['days']) {
 export function ActivitySlide({ recap }: { recap: Recap }) {
   const weeks = buildWeeks(recap.days);
   const max = Math.max(1, ...recap.days.map((d) => d.tokens));
+  const heatRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = heatRef.current;
+    if (el) el.scrollLeft = el.scrollWidth;
+  }, []);
+  // Log scale: one huge day should not flatten every other day into black.
+  const level = (d: { tokens: number; sessions?: number }) => {
+    if (d.tokens > 0) return Math.log1p(d.tokens) / Math.log1p(max);
+    return d.sessions ? 0.22 : 0;
+  };
+  const peak = recap.busiestDay?.day;
   return (
     <div className="slide slide-wide">
       <p className="kicker">ACTIVITY</p>
@@ -213,7 +224,7 @@ export function ActivitySlide({ recap }: { recap: Recap }) {
           'Every day you showed up.'
         )}
       </h2>
-      <div className="heatmap" aria-label="Activity by day">
+      <div className="heatmap" ref={heatRef} aria-label="Activity by day">
         {weeks.map((week, wi) => (
           <div className="heat-col" key={wi}>
             {week.map(
@@ -221,14 +232,21 @@ export function ActivitySlide({ recap }: { recap: Recap }) {
                 d && (
                   <span
                     key={di}
-                    className="heat-cell"
-                    style={{ opacity: d.tokens ? 0.18 + Math.sqrt(d.tokens / max) * 0.82 : 0.08 }}
-                    title={`${d.day} · ${compact(d.tokens)} tokens`}
+                    className={`heat-cell ${peak === d.day ? 'is-peak' : ''}`}
+                    style={{ opacity: d.tokens || d.sessions ? 0.18 + level(d) * 0.82 : 0.08 }}
+                    title={d.tokens ? `${d.day} · ${compact(d.tokens)} tokens` : d.day}
                   />
                 )
             )}
           </div>
         ))}
+      </div>
+      <div className="heat-legend" aria-hidden>
+        <span>less</span>
+        {[0.2, 0.4, 0.6, 0.85, 1].map((o) => (
+          <i key={o} style={{ opacity: o }} />
+        ))}
+        <span>more</span>
       </div>
       <div className="mini-stats">
         <div>
@@ -240,8 +258,8 @@ export function ActivitySlide({ recap }: { recap: Recap }) {
           <span>peak hour</span>
         </div>
         <div>
-          <b>{Math.round(recap.busiestDay ? recap.busiestDay.sessions : 0)}</b>
-          <span>sessions on the big day</span>
+          <b>{compact(recap.busiestDay ? recap.busiestDay.tokens : 0)}</b>
+          <span>tokens on the big day</span>
         </div>
       </div>
     </div>
