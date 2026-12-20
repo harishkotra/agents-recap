@@ -80,3 +80,14 @@ export interface TraceFile {
   text: string;
   mtime?: number;
 }
+
+/** Sanitized summary embedded in a share link (see shared/share.mjs). */
+export interface SharePayload {
+  v: number;
+  id: string;
+  r: [number, number];
+  t: { s: number; m: number; k: number; d: number; st: number };
+  a: [string, number, number][];
+  p: { t: string; e: string; s: string; x: string[]; b: string };
+  b: [string, number] | null;
+}

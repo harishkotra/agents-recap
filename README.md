@@ -63,3 +63,12 @@ shared/                   parsers + stats, shared by CLI and web app (plain JS)
 src/components/           landing, recap deck, slides, share card
 src/lib/                  file access, export, formatting, demo data
 ```
+
+## Sharing
+
+The last slide can create a share link. The link carries a tiny, sanitized summary
+(totals, agent mix, persona, date range) in the URL fragment (`#r=...`). Fragments
+are never sent to the server, so nothing is stored anywhere and there is no
+database of recaps to leak. Project paths, prompts, file names, session titles
+and machine names are never included. Anyone with the link sees a read-only
+summary card - never your traces.

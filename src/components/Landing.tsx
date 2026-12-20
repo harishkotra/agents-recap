@@ -114,7 +114,7 @@ export function Landing({ onFiles, onDemo, onProgress, busy, error }: Props) {
         </div>
 
         <p className="privacy">
-          <span className="dot" /> 100% local · nothing is uploaded · your traces never leave this browser
+          <span className="dot" /> 100% local · nothing uploaded · share links carry only a tiny summary in the URL
         </p>
 
         <p className="multi-machine">

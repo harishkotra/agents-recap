@@ -5,6 +5,7 @@ import { agentMeta } from '../lib/agents';
 import { compact, dateRange, dayLabel, duration, full, hourLabel } from '../lib/format';
 import { useCountUp } from '../lib/useCountUp';
 import { capturePng, shareOrDownload, downloadBlob } from '../lib/exportImage';
+import { buildSharePayload, encodePayload } from '../../shared/share.mjs';
 import { ShareCard } from './ShareCard';
 
 const fmtFull = (n: number) => full(n);
@@ -358,6 +359,7 @@ export function PersonaSlide({ recap }: { recap: Recap }) {
 export function ShareSlide({ recap, onRestart }: { recap: Recap; onRestart: () => void }) {
   const exportRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState('');
+  const [link, setLink] = useState('');
 
   const capture = async () => {
     if (!exportRef.current) return null;
@@ -368,6 +370,19 @@ export function ShareSlide({ recap, onRestart }: { recap: Recap; onRestart: () =
       setStatus('Could not render the card in this browser.');
       return null;
     }
+  };
+
+  const makeLink = async () => {
+    const encoded = await encodePayload(buildSharePayload(recap));
+    const url = `${window.location.origin}${window.location.pathname}#r=${encoded}`;
+    setLink(url);
+    try {
+      await navigator.clipboard.writeText(url);
+      setStatus('share link copied ✓');
+    } catch {
+      setStatus('share link ready below');
+    }
+    return url;
   };
 
   return (
@@ -392,6 +407,9 @@ export function ShareSlide({ recap, onRestart }: { recap: Recap; onRestart: () =
         >
           Download PNG
         </button>
+        <button className="btn btn-ghost" onClick={() => void makeLink()}>
+          Copy share link
+        </button>
         <button
           className="btn btn-ghost"
           onClick={async () => {
@@ -399,13 +417,30 @@ export function ShareSlide({ recap, onRestart }: { recap: Recap; onRestart: () =
             if (blob) setStatus((await shareOrDownload(blob, 'agent-recap.png')) === 'shared' ? 'shared ✓' : 'saved ✓');
           }}
         >
-          Share
+          Share image
         </button>
         <button className="btn btn-link" onClick={onRestart}>
           Start over
         </button>
       </div>
+      {link && (
+        <div className="share-link">
+          <code
+            title={link}
+            onClick={() => {
+              void navigator.clipboard.writeText(link);
+              setStatus('copied ✓');
+            }}
+          >
+            {link}
+          </code>
+        </div>
+      )}
       {status && <p className="share-status">{status}</p>}
+      <p className="share-privacy">
+        Share links contain only your totals, agent mix, persona and date range. Never prompts, file names, project
+        paths or machine names. Nothing is stored on a server: the summary lives in the URL itself.
+      </p>
       <div className="export-stage" aria-hidden>
         <ShareCard recap={recap} innerRef={exportRef} />
       </div>

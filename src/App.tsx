@@ -2,19 +2,32 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Landing, ProgressOverlay } from './components/Landing';
 import { RecapDeck } from './components/Recap';
 import { ShareCard } from './components/ShareCard';
+import { SharedPage } from './components/SharedPage';
 import { computeRecap, mergeBundles } from '../shared/stats.mjs';
 import { parseTraceFiles } from '../shared/parsers/index.mjs';
+import { decodePayload } from '../shared/share.mjs';
 import { demoBundles } from './lib/demo';
-import type { Recap, TraceFile } from './types';
+import type { Recap, SharePayload, TraceFile } from './types';
 
 type Phase = { k: 'landing' } | { k: 'recap'; recap: Recap };
 
 export default function App() {
   const [phase, setPhase] = useState<Phase>({ k: 'landing' });
+  const [share, setShare] = useState<SharePayload | null>(null);
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<'read' | 'parse'>('read');
   const [progress, setProgress] = useState({ files: 0, bytes: 0 });
   const [error, setError] = useState<string | null>(null);
+
+  // A share link carries the whole (sanitized) summary in the URL fragment.
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash.startsWith('#r=')) return;
+    void decodePayload(hash.slice(3)).then((p) => {
+      if (p) setShare(p as SharePayload);
+      else setError('That share link looks broken or incomplete.');
+    });
+  }, []);
 
   const onProgress = useCallback((files: number, bytes: number) => setProgress({ files, bytes }), []);
 
@@ -54,6 +67,7 @@ export default function App() {
   const autoStarted = useRef(false);
   useEffect(() => {
     if (autoStarted.current) return;
+    if (window.location.hash.startsWith('#r=')) return;
     const query = new URLSearchParams(window.location.search);
     const bundleUrl = query.get('bundle');
     if (bundleUrl) {
@@ -78,6 +92,18 @@ export default function App() {
       void onDemo();
     }
   }, [onDemo]);
+
+  if (share) {
+    return (
+      <SharedPage
+        payload={share}
+        onStart={() => {
+          window.history.replaceState(null, '', window.location.pathname);
+          setShare(null);
+        }}
+      />
+    );
+  }
 
   if (phase.k === 'recap') {
     const query = new URLSearchParams(window.location.search);
