@@ -37,6 +37,18 @@ export function SharedPage({ payload, onStart }: { payload: SharePayload; onStar
         This summary lives entirely in the link itself. No prompts, file names, project paths or machine names are
         stored on any server.
       </p>
+      <footer className="credits">
+        <span>
+          Built by{' '}
+          <a href="https://harishkotra.me" target="_blank" rel="noreferrer">
+            Harish Kotra
+          </a>
+        </span>
+        <span className="credits-sep">·</span>
+        <a href="https://dailybuild.xyz" target="_blank" rel="noreferrer">
+          Checkout my other builds
+        </a>
+      </footer>
     </div>
   );
 }

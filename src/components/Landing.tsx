@@ -121,6 +121,19 @@ export function Landing({ onFiles, onDemo, onProgress, busy, error }: Props) {
           Multiple machines? Run <code>node bin/scan.mjs --out recap-bundle.json</code> on each and drop the bundles
           here.
         </p>
+
+        <footer className="credits">
+          <span>
+            Built by{' '}
+            <a href="https://harishkotra.me" target="_blank" rel="noreferrer">
+              Harish Kotra
+            </a>
+          </span>
+          <span className="credits-sep">·</span>
+          <a href="https://dailybuild.xyz" target="_blank" rel="noreferrer">
+            Checkout my other builds
+          </a>
+        </footer>
       </main>
 
       <input

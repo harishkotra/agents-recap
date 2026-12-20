@@ -314,6 +314,36 @@ code {
   line-height: 1.6;
 }
 
+.credits {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.credits a {
+  color: rgba(255, 255, 255, 0.58);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  padding-bottom: 1px;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.credits a:hover {
+  color: #fff;
+  border-color: #fff;
+}
+
+.credits-sep {
+  opacity: 0.5;
+}
+
 /* ============================================================
    busy / progress
    ============================================================ */

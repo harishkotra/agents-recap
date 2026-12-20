@@ -7,10 +7,18 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & build output
 node_modules
 dist
 dist-ssr
+coverage
 *.local
+.vercel
+
+# Environment
+.env
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*
@@ -22,5 +30,12 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local trace data & generated bundles (personal data, never commit)
 .remote/
 local-bundles/
+recap-bundle.json
+recap-bundle*.json
+
+# Drafts & marketing content
+content/
